@@ -774,6 +774,12 @@
           <div class="slbl">Turun Berat Badan ≥10%</div>
           <div class="ssub" id="oWt10Sub">—</div>
         </div>
+        <div class="scard amber">
+          <div class="sico">📉</div>
+          <div class="sval" id="oWtMean">—</div>
+          <div class="slbl">Purata Penurunan Berat Badan</div>
+          <div class="ssub" id="oWtMeanSub">—</div>
+        </div>
       </div>
       <div class="tcard">
         <div class="thdr">
@@ -1757,6 +1763,18 @@ function renderOutcome(all) {
   set('oWt5Sub', `${w5.better} daripada ${w5.n} pesakit`);
   set('oWt10', w10.pct + '%');
   set('oWt10Sub', `${w10.better} daripada ${w10.n} pesakit`);
+
+  // Purata penurunan berat (positif = turun, negatif = naik)
+  const wtPairs = done.filter(r => r.base.wt > 0);
+  if (wtPairs.length) {
+    const kg  = wtPairs.reduce((a, r) => a + (r.base.wt - r.m6.wt), 0) / wtPairs.length;
+    const pct = wtPairs.reduce((a, r) => a + (r.base.wt - r.m6.wt) / r.base.wt * 100, 0) / wtPairs.length;
+    set('oWtMean', `${kg < 0 ? '+' : ''}${Math.abs(kg).toFixed(1)} kg`);
+    set('oWtMeanSub', `${kg < 0 ? 'Purata naik' : 'Purata turun'} ${Math.abs(pct).toFixed(1)}% · ${wtPairs.length} pesakit`);
+  } else {
+    set('oWtMean', '—');
+    set('oWtMeanSub', 'Tiada data 6 bulan');
+  }
 
   const tbody = document.getElementById('outTbody');
   if (!tbody) return;
