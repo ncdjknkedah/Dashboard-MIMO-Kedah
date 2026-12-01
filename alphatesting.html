@@ -779,9 +779,9 @@
         <div class="thdr">
           <div><div class="ctitle" style="margin-bottom:0">Pencapaian Outcome Mengikut Parameter</div></div>
           <div class="okey">
-            <span><i style="background:#34d399"></i>Bertambah baik</span>
+            <span><i style="background:#34d399"></i>Mengikut arah sasaran</span>
             <span><i style="background:#64748b"></i>Tiada perubahan</span>
-            <span><i style="background:#ef4444"></i>Bertambah buruk</span>
+            <span><i style="background:#ef4444"></i>Berlawanan arah sasaran</span>
           </div>
         </div>
         <div class="twrap">
@@ -803,7 +803,7 @@
           Lengkap penilaian 6 bulan = ada berat baseline (Kolum T) dan berat 6 bulan (Kolum BX).
           Bagi setiap parameter, n = pesakit yang ada kedua-dua bacaan baseline dan 6 bulan.
           Purata perubahan = bacaan 6 bulan tolak baseline.
-          Bertambah baik = penurunan, kecuali HDL dan jisim otot rangka (peningkatan). Bagi sasaran berat badan, penurunan di bawah sasaran dikira sebagai "tiada perubahan".
+          Arah sasaran = penurunan, kecuali HDL dan jisim otot rangka (peningkatan). Bagi sasaran berat badan, penurunan di bawah sasaran dikira sebagai "tiada perubahan".
         </div>
       </div>
     </section>
@@ -1766,13 +1766,18 @@ function renderOutcome(all) {
     const s = outcomeStats(done, p);
     const w = v => s.n ? (v / s.n * 100) : 0;
     const col = s.pct >= 50 ? '#34d399' : s.pct >= 25 ? '#fbbf24' : '#ef4444';
+    const tip = p.mode === 'pct'
+      ? `Turun ≥${p.thr}%: ${s.better} · Turun <${p.thr}% / tiada perubahan: ${s.same} · Naik: ${s.worse}`
+      : p.good === 'down'
+        ? `Menurun: ${s.better} · Tiada perubahan: ${s.same} · Meningkat: ${s.worse}`
+        : `Meningkat: ${s.better} · Tiada perubahan: ${s.same} · Menurun: ${s.worse}`;
     const md = s.meanDiff === null ? '—' : `${s.meanDiff > 0 ? '+' : ''}${s.meanDiff.toFixed(1)} ${p.unit}`;
     html += `<tr>
       <td>${p.lbl}</td>
       <td class="num">${s.n}</td>
       <td class="num"><strong>${s.better}</strong></td>
       <td class="num"><strong style="color:${s.n ? col : 'var(--t3)'}">${s.n ? s.pct + '%' : '—'}</strong></td>
-      <td><div class="sbar" title="Baik ${s.better} · Tiada perubahan ${s.same} · Buruk ${s.worse}">
+      <td><div class="sbar" title="${tip}">
         <span style="width:${w(s.better)}%;background:#34d399"></span>
         <span style="width:${w(s.same)}%;background:#64748b"></span>
         <span style="width:${w(s.worse)}%;background:#ef4444"></span>
