@@ -202,6 +202,12 @@
       background-repeat:no-repeat;background-position:right .6rem center;background-size:9px;
       transition:border-color .2s,box-shadow .2s;min-width:175px;
     }
+    input[type=date]{
+      background:var(--bg2);border:1px solid var(--border);color:var(--t1);
+      padding:.42rem .7rem;border-radius:var(--rs);font-size:.81rem;font-family:inherit;
+      color-scheme:dark;transition:border-color .2s,box-shadow .2s;
+    }
+    input[type=date]:hover,input[type=date]:focus{border-color:var(--border-g);box-shadow:0 0 0 3px rgba(99,179,237,.09);outline:none}
     select:hover,select:focus{border-color:var(--border-g);box-shadow:0 0 0 3px rgba(99,179,237,.09);outline:none}
     .fdiv{width:1px;height:22px;background:var(--border)}
     .btn-reset{
@@ -501,6 +507,15 @@
       box-shadow: 0 6px 20px rgba(14,165,233,0.4);
     }
 
+    /* ── OUTCOME 6 BULAN ── */
+    .ogrp td{background:rgba(255,255,255,.025);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.76rem;color:var(--c-teal);text-transform:uppercase;letter-spacing:.04em;padding:.6rem 1.1rem}
+    .otbl td.num,.otbl th.num{text-align:center}
+    .sbar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.05);min-width:160px}
+    .sbar span{height:100%;transition:width 1s ease}
+    .okey{display:flex;gap:1rem;flex-wrap:wrap;font-size:.7rem;color:var(--t2)}
+    .okey i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:.3rem;vertical-align:middle}
+    .onote{font-size:.7rem;color:var(--t3);padding:.85rem 1.4rem;border-top:1px solid var(--border);line-height:1.5}
+
     /* ── LOADING SPINNER ── */
     .loader-container {
       position: fixed;
@@ -614,6 +629,13 @@
           <option value="TIDAK AKTIF">Tidak Aktif Sahaja</option>
         </select>
       </div>
+      <div class="fdiv"></div>
+      <div class="fgrp">
+        <span class="flbl">Tarikh Daftar</span>
+        <input type="date" id="fDari" onchange="applyFilters()" title="Dari tarikh" />
+        <span class="flbl">hingga</span>
+        <input type="date" id="fHingga" onchange="applyFilters()" title="Hingga tarikh" />
+      </div>
       <button class="btn-reset" onclick="resetFilters()">↺ Set Semula</button>
       <div class="fcnt" id="fcnt">— pesakit</div>
     </div>
@@ -675,7 +697,7 @@
         </div>
         <div class="ccard">
           <div class="ctitle">Kategori Indeks Jisim Badan (BMI)</div>
-          <div class="csub">Kolum V – Klasifikasi WHO Asia Pacific (pesakit aktif)</div>
+          <div class="csub">Kolum U – Klasifikasi WHO Asia Pacific (pesakit aktif)</div>
           <div class="bstack" id="bmiStack"></div>
         </div>
       </div>
@@ -698,7 +720,7 @@
         </div>
         <div class="ccard">
           <div class="ctitle">Glukosa Darah Puasa (FBS)</div>
-          <div class="csub">Kolum Z – Klasifikasi CPG Diabetes MOH (mmol/L)</div>
+          <div class="csub">Kolum AE – Klasifikasi CPG Diabetes MOH (mmol/L)</div>
           <div class="dnut-wrap" style="margin-top:.5rem">
             <div style="width:155px;height:155px;flex-shrink:0"><canvas id="cFBS"></canvas></div>
             <div class="dlegend" id="lgFBS"></div>
@@ -708,16 +730,80 @@
       <div class="grid-2" style="margin-bottom:1.1rem">
         <div class="ccard">
           <div class="ctitle">Kawalan HbA1c (%)</div>
-          <div class="csub">Kolum AD – Kawalan gula darah jangka panjang</div>
+          <div class="csub">Kolum AH – Kawalan gula darah jangka panjang</div>
           <div style="height:215px;margin-top:.5rem"><canvas id="cHba1c"></canvas></div>
         </div>
         <div class="ccard">
           <div class="ctitle">Profil Lipid – Total Kolesterol</div>
-          <div class="csub">Kolum AF – Klasifikasi CPG MOH (mmol/L)</div>
+          <div class="csub">Kolum AJ – Klasifikasi CPG MOH (mmol/L)</div>
           <div class="dnut-wrap" style="margin-top:.5rem">
             <div style="width:155px;height:155px;flex-shrink:0"><canvas id="cLipid"></canvas></div>
             <div class="dlegend" id="lgLipid"></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-hdr">
+        <div class="sec-ico" style="background:rgba(52,211,153,.1)">📈</div>
+        <div><h2>Hasil (Outcome) Penilaian 6 Bulan</h2><small>Perbandingan baseline dengan penilaian 6 bulan – semua pesakit yang telah lengkap penilaian 6 bulan</small></div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:1.1rem">
+        <div class="scard blue">
+          <div class="sico">🗓️</div>
+          <div class="sval" id="oElig">—</div>
+          <div class="slbl">Layak Dinilai 6 Bulan</div>
+          <div class="ssub">Didaftar ≥6 bulan lalu (Kolum GP)</div>
+        </div>
+        <div class="scard teal">
+          <div class="sico">📝</div>
+          <div class="sval" id="oDone">—</div>
+          <div class="slbl">Lengkap Penilaian 6 Bulan</div>
+          <div class="ssub" id="oDoneSub">—</div>
+        </div>
+        <div class="scard green">
+          <div class="sico">⚖️</div>
+          <div class="sval" id="oWt5">—%</div>
+          <div class="slbl">Turun Berat Badan ≥5%</div>
+          <div class="ssub" id="oWt5Sub">—</div>
+        </div>
+        <div class="scard violet">
+          <div class="sico">🏅</div>
+          <div class="sval" id="oWt10">—%</div>
+          <div class="slbl">Turun Berat Badan ≥10%</div>
+          <div class="ssub" id="oWt10Sub">—</div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="thdr">
+          <div><div class="ctitle" style="margin-bottom:0">Pencapaian Outcome Mengikut Parameter</div></div>
+          <div class="okey">
+            <span><i style="background:#34d399"></i>Bertambah baik</span>
+            <span><i style="background:#64748b"></i>Tiada perubahan</span>
+            <span><i style="background:#ef4444"></i>Bertambah buruk</span>
+          </div>
+        </div>
+        <div class="twrap">
+          <table class="otbl">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th class="num">Pesakit Dinilai (n)</th>
+                <th class="num">Berjaya</th>
+                <th class="num">% Berjaya</th>
+                <th>Taburan Perubahan</th>
+                <th class="num">Purata Perubahan</th>
+              </tr>
+            </thead>
+            <tbody id="outTbody"></tbody>
+          </table>
+        </div>
+        <div class="onote">
+          Lengkap penilaian 6 bulan = ada berat baseline (Kolum T) dan berat 6 bulan (Kolum BX).
+          Bagi setiap parameter, n = pesakit yang ada kedua-dua bacaan baseline dan 6 bulan.
+          Purata perubahan = bacaan 6 bulan tolak baseline.
+          Bertambah baik = penurunan, kecuali HDL dan jisim otot rangka (peningkatan). Bagi sasaran berat badan, penurunan di bawah sasaran dikira sebagai "tiada perubahan".
         </div>
       </div>
     </section>
@@ -756,6 +842,8 @@
                 <th>Pesakit Aktif</th>
                 <th>KPI (%)</th>
                 <th>Status KPI</th>
+                <th>Lengkap 6 Bln</th>
+                <th>Turun ≥5% BB</th>
               </tr>
             </thead>
             <tbody id="kkTbody"></tbody>
@@ -1105,13 +1193,13 @@ function parseRowObject(cells, rowIndex, fallbackDaerah, fallbackKK) {
   }
 
   // Anthropometry & Clinical Data
-  const bmi = getNum('V');
+  const bmi = getNum('U');   // U = nilai BMI (V ialah teks kategori, cth 'OBES II')
   const wc = getNum('W');
   const sbp = getNum('X');
   const dbp = getNum('Y');
-  const fbs = getNum('Z');
-  const hba1c = getNum('AD');
-  const chol = getNum('AF');
+  const fbs = getNum('AE');  // AE = nilai FBS (mmol/L); AD = status SELESAI/TIDAK
+  const hba1c = getNum('AH'); // AH = nilai HbA1c (%)
+  const chol = getNum('AJ');  // AJ = nilai Total Kolesterol (mmol/L)
 
   // Calculate Status AKTIF: Check BH:BW and CS:DH for "YA"
   let isActive = false;
@@ -1139,10 +1227,28 @@ function parseRowObject(cells, rowIndex, fallbackDaerah, fallbackKK) {
     }
   }
 
+  // ── Data outcome: Baseline vs 6 Bulan ──
+  const base = {
+    wt: getNum('T'), wc, sbp, dbp,
+    fat: getNum('Z'), visc: getNum('AA'), fm: getNum('AB'), sm: getNum('AC'),
+    tc: chol, tg: getNum('AL'), ldl: getNum('AN'), hdl: getNum('AP')
+  };
+  const m6 = {
+    wt: getNum('BX'), wc: getNum('CA'), sbp: getNum('CB'), dbp: getNum('CC'),
+    fat: getNum('CD'), visc: getNum('CE'), fm: getNum('CF'), sm: getNum('CG'),
+    tc: getNum('CL'), tg: getNum('CN'), ldl: getNum('CP'), hdl: getNum('CR')
+  };
+  const done6 = base.wt !== null && m6.wt !== null && base.wt > 0;
+  const regDate = parseSheetDate(cells[colToIdx('GP')]);
+
   return {
     daerah,
     kk,
     jantina,
+    base,
+    m6,
+    done6,
+    regDate,
     bmi,
     wc,
     sbp,
@@ -1153,6 +1259,17 @@ function parseRowObject(cells, rowIndex, fallbackDaerah, fallbackKK) {
     status: isActive ? 'AKTIF' : 'TIDAK AKTIF',
     isActive
   };
+}
+
+// Tarikh dari gviz: "Date(2026,4,25,15,58,48)" atau teks "25/05/2026 15:58:48"
+function parseSheetDate(cell) {
+  if (!cell || cell.v === null || cell.v === undefined) return null;
+  const s = String(cell.v).trim();
+  let m = s.match(/^Date\((\d+),(\d+),(\d+)/);
+  if (m) return new Date(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  return null;
 }
 
 function handleLoadError(source, message) {
@@ -1350,11 +1467,17 @@ function applyFilters() {
   const fd = document.getElementById('fDaerah').value;
   const fk = document.getElementById('fKK').value;
   const fs = document.getElementById('fStatus').value;
+  const fDari   = document.getElementById('fDari').value;    // "YYYY-MM-DD"
+  const fHingga = document.getElementById('fHingga').value;
+  const dDari   = fDari   ? new Date(fDari + 'T00:00:00')   : null;
+  const dHingga = fHingga ? new Date(fHingga + 'T23:59:59') : null;
   
   const filtered = DATA.filter(r =>
     (!fd || r.daerah === fd) &&
     (!fk || r.kk === fk) &&
-    (!fs || r.status === fs)
+    (!fs || r.status === fs) &&
+    (!dDari   || (r.regDate && r.regDate >= dDari)) &&
+    (!dHingga || (r.regDate && r.regDate <= dHingga))
   );
   
   const active = filtered.filter(r => r.status === 'AKTIF');
@@ -1369,12 +1492,13 @@ function applyFilters() {
   renderFBS(active);
   renderHba1c(active);
   renderLipid(active);
+  renderOutcome(filtered);
   renderKpiChart(filtered);
   renderKKTable(filtered);
 }
 
 function resetFilters() {
-  ['fDaerah','fKK','fStatus'].forEach(id => document.getElementById(id).value = '');
+  ['fDaerah','fKK','fStatus','fDari','fHingga'].forEach(id => document.getElementById(id).value = '');
   applyFilters();
 }
 
@@ -1573,15 +1697,105 @@ function renderLipid(active) {
     ['Normal (<5.2)', 'Sempadan (5.2–6.2)', 'Tinggi (>6.2)']);
 }
 
+// ══ OUTCOME 6 BULAN ══
+const OUTCOME_PARAMS = [
+  { grp: '1. Berat Badan' },
+  { lbl: 'Turun ≥5% berat badan',  key: 'wt', mode: 'pct', thr: 5,  unit: 'kg' },
+  { lbl: 'Turun ≥10% berat badan', key: 'wt', mode: 'pct', thr: 10, unit: 'kg' },
+  { grp: '2. Ukur Lilit Pinggang' },
+  { lbl: 'Penurunan ukur lilit pinggang', key: 'wc', good: 'down', unit: 'cm' },
+  { grp: '3. Tekanan Darah' },
+  { lbl: 'Penurunan tekanan sistolik',  key: 'sbp', good: 'down', unit: 'mmHg' },
+  { lbl: 'Penurunan tekanan diastolik', key: 'dbp', good: 'down', unit: 'mmHg' },
+  { grp: '4. Profil Lipid' },
+  { lbl: 'Penurunan Total Kolesterol', key: 'tc',  good: 'down', unit: 'mmol/L' },
+  { lbl: 'Penurunan Trigliserida (TG)', key: 'tg', good: 'down', unit: 'mmol/L' },
+  { lbl: 'Penurunan LDL',               key: 'ldl', good: 'down', unit: 'mmol/L' },
+  { lbl: 'Peningkatan HDL',             key: 'hdl', good: 'up',   unit: 'mmol/L' },
+  { grp: '5. Komposisi Tubuh' },
+  { lbl: 'Penurunan peratus lemak badan', key: 'fat',  good: 'down', unit: '%' },
+  { lbl: 'Penurunan lemak viseral',       key: 'visc', good: 'down', unit: '' },
+  { lbl: 'Penurunan jisim lemak badan',   key: 'fm',   good: 'down', unit: 'kg' },
+  { lbl: 'Peningkatan jisim otot rangka', key: 'sm',   good: 'up',   unit: 'kg' },
+];
+
+function outcomeStats(rows, p) {
+  const pairs = rows.filter(r => r.base[p.key] !== null && r.m6[p.key] !== null && (p.mode !== 'pct' || r.base[p.key] > 0));
+  const n = pairs.length;
+  let better = 0, same = 0, worse = 0, sumDiff = 0;
+  pairs.forEach(r => {
+    const b = r.base[p.key], f = r.m6[p.key], d = f - b;
+    sumDiff += d;
+    if (p.mode === 'pct') {
+      const lossPct = (b - f) / b * 100;
+      if (lossPct >= p.thr) better++;
+      else if (d > 0) worse++;
+      else same++;               // turun <thr% atau tiada perubahan
+    } else {
+      if (Math.abs(d) < 1e-9) same++;
+      else if ((p.good === 'down' && d < 0) || (p.good === 'up' && d > 0)) better++;
+      else worse++;
+    }
+  });
+  return { n, better, same, worse, meanDiff: n ? sumDiff / n : null, pct: n ? Math.round(better / n * 100) : 0 };
+}
+
+function renderOutcome(all) {
+  const now = new Date();
+  const cutoff = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+  const eligible = all.filter(r => r.regDate && r.regDate <= cutoff);
+  const done = all.filter(r => r.done6);
+
+  set('oElig', eligible.length);
+  set('oDone', done.length);
+  const donePctElig = eligible.length ? Math.round(done.filter(r => r.regDate && r.regDate <= cutoff).length / eligible.length * 100) : 0;
+  set('oDoneSub', `${done.length} daripada ${all.length} enrolment · ${donePctElig}% daripada yang layak`);
+
+  const w5 = outcomeStats(done, OUTCOME_PARAMS[1]);
+  const w10 = outcomeStats(done, OUTCOME_PARAMS[2]);
+  set('oWt5', w5.pct + '%');
+  set('oWt5Sub', `${w5.better} daripada ${w5.n} pesakit`);
+  set('oWt10', w10.pct + '%');
+  set('oWt10Sub', `${w10.better} daripada ${w10.n} pesakit`);
+
+  const tbody = document.getElementById('outTbody');
+  if (!tbody) return;
+  let html = '';
+  OUTCOME_PARAMS.forEach(p => {
+    if (p.grp) { html += `<tr class="ogrp"><td colspan="6">${p.grp}</td></tr>`; return; }
+    const s = outcomeStats(done, p);
+    const w = v => s.n ? (v / s.n * 100) : 0;
+    const col = s.pct >= 50 ? '#34d399' : s.pct >= 25 ? '#fbbf24' : '#ef4444';
+    const md = s.meanDiff === null ? '—' : `${s.meanDiff > 0 ? '+' : ''}${s.meanDiff.toFixed(1)} ${p.unit}`;
+    html += `<tr>
+      <td>${p.lbl}</td>
+      <td class="num">${s.n}</td>
+      <td class="num"><strong>${s.better}</strong></td>
+      <td class="num"><strong style="color:${s.n ? col : 'var(--t3)'}">${s.n ? s.pct + '%' : '—'}</strong></td>
+      <td><div class="sbar" title="Baik ${s.better} · Tiada perubahan ${s.same} · Buruk ${s.worse}">
+        <span style="width:${w(s.better)}%;background:#34d399"></span>
+        <span style="width:${w(s.same)}%;background:#64748b"></span>
+        <span style="width:${w(s.worse)}%;background:#ef4444"></span>
+      </div></td>
+      <td class="num" style="color:var(--t2)">${md}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
 // ══ KK DATA HELPER ══
 function getKKStats(allData) {
   const map = {};
   allData.forEach(r => {
     const key = r.kk || 'LAIN-LAIN';
     if (!map[key]) {
-      map[key] = { fac: key, dar: r.daerah, total: 0, aktif: 0 };
+      map[key] = { fac: key, dar: r.daerah, total: 0, aktif: 0, done6: 0, wt5: 0 };
     }
     map[key].total++;
+    if (r.done6) {
+      map[key].done6++;
+      if ((r.base.wt - r.m6.wt) / r.base.wt * 100 >= 5) map[key].wt5++;
+    }
     if (r.status === 'AKTIF') {
       map[key].aktif++;
     }
@@ -1685,6 +1899,9 @@ function renderKKTable(all) {
           </div>
         </td>
         <td><span class="badge ${kc}">${ks}</span></td>
+        <td style="text-align:center"><strong>${kk.done6}</strong></td>
+        <td style="text-align:center"><strong>${kk.wt5}</strong>
+          <span style="color:var(--t3);font-size:.7rem"> (${kk.done6 ? Math.round(kk.wt5 / kk.done6 * 100) : 0}%)</span></td>
       </tr>`;
   });
 }
